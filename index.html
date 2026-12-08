@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MatReels • MEB Matematik</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --card-2: #1a2338;
+      --text: #f3f6fc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --fav: #f43f5e;
+      --save: #f59e0b;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #05070d;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 450px;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    @media (max-width: 480px) {
+      .app-shell {
+        max-width: 100%;
+        border: none;
+      }
+    }
+
+    .top-bar {
+      flex-shrink: 0;
+      padding: max(8px, env(safe-area-inset-top)) 10px 7px;
+      background: rgba(11, 15, 25, 0.98);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 6px; min-width: 0; }
+
+    .logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 14px; line-height: 1.1; }
+    .brand small { font-size: 10px; color: var(--muted); display: block; }
+
+    .stats { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+    .pill, .user-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .user-btn {
+      cursor: pointer;
+      max-width: 74px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn, .add-btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .add-btn {
+      background: var(--accent);
+      border-color: transparent;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 7px 0 5px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      flex-shrink: 0;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .topic-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .topic-row select {
+      flex: 1;
+      min-width: 0;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 11.5px;
+    }
+
+    .sync-badge {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .feed {
+      flex: 1;
+      min-height: 0;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+    .feed::-webkit-scrollbar { display: none; }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 7px;
+      position: relative;
+    }
+
+    .card-main {
+      flex: 1;
+      min-width: 0;
+      background: linear-gradient(165deg, var(--card), #0f1524);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+
+    .badge {
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.16);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      font-weight: 600;
+    }
+
+    .badge.topic {
+      background: rgba(34, 211, 238, 0.12);
+      color: #a5f3fc;
+      border-color: rgba(34, 211, 238, 0.3);
+    }
+
+    .question-text {
+      font-size: 15px;
+      line-height: 1.45;
+      font-weight: 600;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .options { display: flex; flex-direction: column; gap: 7px; }
+
+    .opt-btn {
+      text-align: left;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: transform 0.1s, border-color 0.2s, background 0.2s;
+    }
+
+    .opt-btn:active { transform: scale(0.98); }
+
+    .opt-letter {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 11.5px;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.correct { background: rgba(34, 197, 94, 0.18); border-color: var(--ok); }
+    .opt-btn.wrong { background: rgba(239, 68, 68, 0.18); border-color: var(--bad); }
+
+    .explanation {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #e0f2fe;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .side-actions {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 12px;
+      padding-bottom: 10px;
+      width: 44px;
+      flex-shrink: 0;
+    }
+
+    .action-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .action-circle {
+      width: 39px;
+      height: 39px;
+      border-radius: 50%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      transition: transform 0.15s;
+    }
+
+    .action-item:active .action-circle { transform: scale(1.12); }
+
+    .action-item.liked .action-circle {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: var(--fav);
+    }
+
+    .action-item.saved .action-circle {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--save);
+    }
+
+    .action-label { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+    /* Modallar */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 8px;
+    }
+
+    .modal-backdrop.hidden { display: none; }
+
+    .bottom-sheet, .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 14px;
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bottom-sheet {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      margin-bottom: -8px;
+    }
+
+    .modal-card {
+      margin: auto;
+      overflow-y: auto;
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .sheet-header h3 { font-size: 15px; }
+
+    .close-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tabs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .comments-list, .bank-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+      min-height: 130px;
+      max-height: 36dvh;
+    }
+
+    .comment-box, .bank-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .comment-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .comment-form, .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comment-input-row, .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .comment-input-row { grid-template-columns: 1fr auto; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .btn-primary, .btn-github, .btn-danger, .btn-warn, .comment-form button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent);
+    }
+
+    .btn-github { background: #238636; }
+    .btn-danger { background: var(--bad); }
+    .btn-warn { background: #d97706; }
+
+    .hint-text { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+
+    .empty-state {
+      height: 100%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-row">
+        <div class="brand">
+          <span class="logo">∑</span>
+          <div>
+            <h1>MatReels</h1>
+            <small id="questionCount">0 soru</small>
+          </div>
+        </div>
+        <div class="stats">
+          <span class="pill" id="streakBadge">🔥0</span>
+          <span class="pill" id="scoreBadge">⭐0</span>
+          <button class="user-btn" id="openAuthBtn">👤 Giriş</button>
+          <button class="icon-btn" id="openBankBtn" title="Soru Tabanı &amp; İndir">📥</button>
+          <button class="icon-btn" id="openSettingsBtn" title="Repo Ayarları">⚙️</button>
+          <button class="add-btn" id="openAddModalBtn" title="Soru Ekle">＋</button>
+        </div>
+      </div>
+
+      <nav class="filter-row" id="gradeFilters">
+        <button class="filter-chip active" data-grade="all">Tümü</button>
+        <button class="filter-chip" data-grade="5">5. Sınıf</button>
+        <button class="filter-chip" data-grade="6">6. Sınıf</button>
+        <button class="filter-chip" data-grade="7">7. Sınıf</button>
+        <button class="filter-chip" data-grade="8">8. Sınıf</button>
+        <button class="filter-chip" data-grade="liked">❤️ Beğenilen</button>
+        <button class="filter-chip" data-grade="saved">🔖 Kaydedilen</button>
+      </nav>
+
+      <div class="topic-row">
+        <select id="topicFilter">
+          <option value="all">Tüm Konular</option>
+        </select>
+        <span class="sync-badge" id="syncBadge">⚪ Hazır</span>
+      </div>
+    </header>
+
+    <main class="feed" id="feed"></main>
+  </div>
+
+  <!-- Soru Tabanı & Yerel İndirme Modalı -->
+  <div class="modal-backdrop hidden" id="bankModal">
+    <div class="modal-card">
+      <div class="sheet-header">
+        <h3>📚 Soru Tabanı &amp; İndir</h3>
+        <button class="close-btn" id="closeBankBtn">✕</button>
+      </div>
+      <div class="form-stack">
+        <div class="row-2">
+          <label>
+            Sınıf Seç
+            <select id="bankGrade">
+              <option value="all">Tüm Sınıflar</option>
+              <option value="5">5. Sınıf (Maarif)</option>
+              <option value="6">6. Sınıf (Maarif)</option>
+              <option value="7">7. Sınıf (Maarif)</option>
+              <option value="8">8. Sınıf (MEB/LGS)</option>
+            </select>
+          </label>
+          <label>
+            Konu Seç
+            <select id="bankTopic">
+              <option value="all">Tüm Konular</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="hint-text" id="bankSummary">0 soru seçildi</p>
+        <div class="bank-list" id="bankPreviewList"></div>
+
+        <div class="row-2">
+          <button type="button" class="btn-primary" id="downloadTxtBtn">📥 Çalışma Kağıdı (.txt)</button>
+          <button type="button" class="btn-github" id="downloadJsonBtn">💾 Soru Tabanı (.json)</button>
+        </div>
+        <button type="button" class="btn-warn" id="saveOfflineBtn">📱 Seçili Konuyu Çevrimdışı Kaydet</button>
+        <p class="hint-text" id="bankStatus"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hesap Açma / Giriş Modalı -->
+  <div class="modal-backdrop hidden" id="authModal">
+    <div class="modal-card">
+      <div class="sheet-header">
+        <h3 id="authModalTitle">👤 Hesap</h3>
+        <button class="close-btn" id="closeAuthBtn">✕</button>
+      </div>
+
+      <div id="authGuestView">
+        <div class="tabs-row">
+          <button class="tab-btn active" id="tabLogin">Giriş Yap</button>
+          <button class="tab-btn" id="tabRegister">Hesap Aç</button>
+        </div>
+        <form id="authForm" class="form-stack">
+          <label>
+            Kullanıcı Adı (benzersiz olmalı)
+            <input type="text" id="authUser" placeholder="ör: ahmet_8a" minlength="3" maxlength="20" required />
+          </label>
+          <label>
+            Şifre
+            <input type="password" id="authPass" placeholder="En az 4 karakter" minlength="4" required />
+          </label>
+          <button type="submit" class="btn-primary" id="authSubmitBtn">Giriş Yap</button>
+          <p class="hint-text" id="authStatus"></p>
+        </form>
+      </div>
+
+      <div id="authProfileView" class="form-stack" style="display:none;">
+        <div class="comment-box">
+          <b id="profileName">@kullanici</b>
+          <p class="hint-text" id="profileStats" style="margin-top:6px;"></p>
+        </div>
+        <button type="button" class="btn-github" id="manualSyncBtn">☁️ Şimdi Repoya Eşitle</button>
+        <button type="button" class="btn-danger" id="logoutBtn">Çıkış Yap</button>
+        <p class="hint-text" id="profileStatus"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yorum Çekmecesi -->
+  <div class="modal-backdrop hidden" id="commentsModal">
+    <div class="bottom-sheet">
+      <div class="sheet-header">
+        <h3>💬 Soru Yorumları</h3>
+        <button class="close-btn" id="closeCommentsBtn">✕</button>
+      </div>
+      <div class="comments-list" id="commentsList"></div>
+      <form class="comment-form" id="commentForm">
+        <input type="text" id="commentAuthor" placeholder="Adın / Takma ad" maxlength="24" required />
+        <div class="comment-input-row">
+          <input type="text" id="commentText" placeholder="Çözüm veya taktik paylaş..." maxlength="240" required />
+          <button type="submit">Gönder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Soru Ekleme Modalı -->
+  <div class="modal-backdrop hidden" id="addModal">
+    <div class="modal-card">
+      <div class="sheet-header">
+        <h3>➕ Matematik Sorusu Ekle</h3>
+        <button class="close-btn" id="closeAddBtn">✕</button>
+      </div>
+      <form id="addQuestionForm" class="form-stack">
+        <div class="row-2">
+          <label>
+            Sınıf Düzeyi
+            <select id="qGrade" required>
+              <option value="5">5. Sınıf (Maarif)</option>
+              <option value="6">6. Sınıf (Maarif)</option>
+              <option value="7">7. Sınıf (Maarif)</option>
+              <option value="8">8. Sınıf (MEB / LGS)</option>
+            </select>
+          </label>
+          <label>
+            Konu / Tema
+            <select id="qTopic" required></select>
+          </label>
+        </div>
+
+        <label>
+          Soru Metni
+          <textarea id="qText" rows="3" placeholder="Soruyu buraya yaz..." required></textarea>
+        </label>
+
+        <div class="row-2">
+          <input type="text" id="qOptA" placeholder="A Şıkkı" required />
+          <input type="text" id="qOptB" placeholder="B Şıkkı" required />
+          <input type="text" id="qOptC" placeholder="C Şıkkı" required />
+          <input type="text" id="qOptD" placeholder="D Şıkkı" required />
+        </div>
+
+        <label>
+          Doğru Cevap
+          <select id="qCorrect">
+            <option value="0">A Şıkkı</option>
+            <option value="1">B Şıkkı</option>
+            <option value="2">C Şıkkı</option>
+            <option value="3">D Şıkkı</option>
+          </select>
+        </label>
+
+        <label>
+          Kısa Çözüm / İpucu
+          <textarea id="qExp" rows="2" placeholder="Doğru cevabın kısa açıklaması..." required></textarea>
+        </label>
+
+        <button type="submit" class="btn-primary">Soruyu Kaydet</button>
+        <p class="hint-text" id="addStatusMsg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- GitHub Repo Ayarları Modalı -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal-card">
+      <div class="sheet-header">
+        <h3>⚙️ GitHub Repo Bağlantısı</h3>
+        <button class="close-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <form id="settingsForm" class="form-stack">
+        <p class="hint-text">
+          Repon otomatik seçili: <b>sigmacalismakagitlari-glitch/Study</b>. Repona doğrudan yazabilmek için sadece Personal Access Token'ını bir kez gir (tarayıcında saklanır).
+        </p>
+        <div class="row-2">
+          <label>
+            GitHub Kullanıcı
+            <input type="text" id="ghOwner" required />
+          </label>
+          <label>
+            Repo Adı
+            <input type="text" id="ghRepo" required />
+          </label>
+        </div>
+        <div class="row-2">
+          <label>
+            Dal (Branch)
+            <input type="text" id="ghBranch" value="main" required />
+          </label>
+          <label>
+            Veritabanı Dosyası
+            <input type="text" id="ghPath" value="veritabani.json" required />
+          </label>
+        </div>
+        <label>
+          Personal Access Token (Fine-grained)
+          <input type="password" id="ghToken" placeholder="github_pat_..." required />
+        </label>
+        <button type="submit" class="btn-primary">Bağlan ve Repoya Kaydet</button>
+        <p class="hint-text" id="settingsStatus"></p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_GH = {
+      owner: "sigmacalismakagitlari-glitch",
+      repo: "Study",
+      branch: "main",
+      path: "veritabani.json",
+      token: ""
+    };
+
+    const DEFAULT_QUESTIONS = [
+      // 5. Sınıf (Maarif Modeli)
+      { id: "m5-1", sinif: "5", mufredat: "Maarif Modeli", konu: "Sayılar ve Nicelikler", likes: 18, soru: "Bir okul kütüphanesinde 4.250 kitap vardır. 1.380 tanesi roman, 970 tanesi hikaye, geri kalanı kaynak kitaptır. Kaynak kitap sayısı kaçtır?", siklar: ["1.800", "1.900", "2.000", "2.100"], dogruIndex: 1, aciklama: "Roman ve hikaye toplamı: 1.380 + 970 = 2.350. 4.250 - 2.350 = 1.900 kaynak kitap vardır." },
+      { id: "m5-2", sinif: "5", mufredat: "Maarif Modeli", konu: "Geometrik Şekiller", likes: 24, soru: "Bir üçgenin iç açılarından ikisinin ölçüsü 55° ve 65° ise üçüncü açısının ölçüsü kaç derecedir?", siklar: ["50°", "60°", "70°", "80°"], dogruIndex: 1, aciklama: "Üçgenin iç açıları toplamı 180°'dir. 55° + 65° = 120°. 180° - 120° = 60°." },
+      { id: "m5-3", sinif: "5", mufredat: "Maarif Modeli", konu: "Kesirler ve Ondalık Gösterimler", likes: 15, soru: "3/4 kesrinin ondalık gösterimi aşağıdakilerden hangisidir?", siklar: ["0,25", "0,50", "0,75", "1,25"], dogruIndex: 2, aciklama: "Paydayı 25 ile genişletirsek 75/100 olur. Bu da 0,75 olarak yazılır." },
+      { id: "m5-4", sinif: "5", mufredat: "Maarif Modeli", konu: "İşlemlerle Cebirsel Düşünme", likes: 12, soru: "4, 9, 14, 19, ... şeklinde devam eden sayı örüntüsünün 7. adımı kaçtır?", siklar: ["29", "34", "39", "44"], dogruIndex: 1, aciklama: "Örüntü her adımda +5 artıyor: 4, 9, 14, 19, 24, 29, 34. 7. adım 34'tür." },
+      { id: "m5-5", sinif: "5", mufredat: "Maarif Modeli", konu: "Sayılar ve Nicelikler", likes: 21, soru: "200 sayısının %30'u kaçtır?", siklar: ["30", "50", "60", "80"], dogruIndex: 2, aciklama: "200'ün %10'u 20'dir. %30'u ise 20 × 3 = 60 olur." },
+
+      // 6. Sınıf (Maarif Modeli)
+      { id: "m6-1", sinif: "6", mufredat: "Maarif Modeli", konu: "Çarpanlar ve Katlar", likes: 31, soru: "24 ve 36 sayılarının en büyük ortak böleni (EBOB) kaçtır?", siklar: ["6", "8", "12", "18"], dogruIndex: 2, aciklama: "24 ve 36'yı aynı anda bölen en büyük sayı 12'dir." },
+      { id: "m6-2", sinif: "6", mufredat: "Maarif Modeli", konu: "Oran", likes: 19, soru: "Bir sınıfta 12 kız ve 18 erkek öğrenci vardır. Kızların sayısının tüm sınıf mevcuduna oranı kaçtır?", siklar: ["2/3", "2/5", "3/5", "1/3"], dogruIndex: 1, aciklama: "Toplam 30 öğrenci vardır. 12/30 kesrini 6 ile sadeleştirirsek 2/5 bulunur." },
+      { id: "m6-3", sinif: "6", mufredat: "Maarif Modeli", konu: "Cebirsel İfadeler", likes: 14, soru: "Bir sayının 3 katının 5 eksiğini gösteren cebirsel ifade hangisidir?", siklar: ["3x + 5", "3x - 5", "5x - 3", "3(x - 5)"], dogruIndex: 1, aciklama: "Sayıya x dersek 3 katı 3x, 5 eksiği 3x - 5 olur." },
+      { id: "m6-4", sinif: "6", mufredat: "Maarif Modeli", konu: "Geometrik Şekiller ve Ölçme", likes: 22, soru: "Taban uzunluğu 10 cm ve bu tabana ait yüksekliği 6 cm olan bir üçgenin alanı kaç cm²'dir?", siklar: ["16", "30", "45", "60"], dogruIndex: 1, aciklama: "Üçgenin alanı = (Taban × Yükseklik) / 2 = (10 × 6) / 2 = 30 cm²." },
+      { id: "m6-5", sinif: "6", mufredat: "Maarif Modeli", konu: "Kesirler ve Ondalık Gösterimler", likes: 11, soru: "0,4 × 0,5 işleminin sonucu kaçtır?", siklar: ["0,02", "0,2", "2", "0,9"], dogruIndex: 1, aciklama: "4 × 5 = 20. Toplam iki basamak virgül kaydırırsak 0,20 yani 0,2 olur." },
+
+      // 7. Sınıf (Maarif Modeli)
+      { id: "m7-1", sinif: "7", mufredat: "Maarif Modeli", konu: "Tam Sayılar", likes: 27, soru: "(-8) + (+15) - (-3) işleminin sonucu kaçtır?", siklar: ["4", "7", "10", "20"], dogruIndex: 2, aciklama: "(-8) + (+15) = +7. -(-3) artı 3'e dönüşür: 7 + 3 = 10." },
+      { id: "m7-2", sinif: "7", mufredat: "Maarif Modeli", konu: "Yüzdeler", likes: 35, soru: "Etiket fiyatı 400 TL olan bir monta %25 indirim yapılıyor. Montun indirimli fiyatı kaç TL olur?", siklar: ["250 TL", "280 TL", "300 TL", "320 TL"], dogruIndex: 2, aciklama: "400'ün %25'i (çeyreği) 100 TL'dir. 400 - 100 = 300 TL." },
+      { id: "m7-3", sinif: "7", mufredat: "Maarif Modeli", konu: "Rasyonel Sayılar", likes: 16, soru: "(-1/2) + (3/4) işleminin sonucu kaçtır?", siklar: ["-1/4", "1/4", "1/2", "5/4"], dogruIndex: 1, aciklama: "Payda eşitleyelim: -2/4 + 3/4 = +1/4." },
+      { id: "m7-4", sinif: "7", mufredat: "Maarif Modeli", konu: "Denklemler ve Örüntüler", likes: 29, soru: "3x - 7 = 14 denkleminde x değeri kaçtır?", siklar: ["5", "6", "7", "9"], dogruIndex: 2, aciklama: "-7 karşıya +7 geçer: 3x = 21. İki tarafı 3'e bölersek x = 7." },
+      { id: "m7-5", sinif: "7", mufredat: "Maarif Modeli", konu: "Oran ve Orantı", likes: 20, soru: "Sabit hızla 3 saatte 240 km yol giden bir araç, aynı hızla 5 saatte kaç km yol gider?", siklar: ["320", "360", "400", "450"], dogruIndex: 2, aciklama: "1 saatte 240 / 3 = 80 km gider. 5 saatte 80 × 5 = 400 km gider." },
+
+      // 8. Sınıf (MEB / LGS)
+      { id: "m8-1", sinif: "8", mufredat: "MEB / LGS", konu: "Üslü İfadeler", likes: 44, soru: "2⁵ · 4³ işleminin sonucu 2'nin hangi kuvvetine eşittir?", siklar: ["2⁸", "2⁹", "2¹¹", "2¹⁵"], dogruIndex: 2, aciklama: "4³ = (2²)³ = 2⁶ olur. Tabanlar aynıysa üsler toplanır: 2⁵ · 2⁶ = 2¹¹." },
+      { id: "m8-2", sinif: "8", mufredat: "MEB / LGS", konu: "Kareköklü İfadeler", likes: 38, soru: "√72 sayısının a√b biçimindeki en sade yazılışı hangisidir?", siklar: ["3√8", "4√3", "6√2", "8√3"], dogruIndex: 2, aciklama: "72 = 36 · 2 olarak yazılır. 36 dışarı 6 diye çıkar: 6√2." },
+      { id: "m8-3", sinif: "8", mufredat: "MEB / LGS", konu: "Cebirsel İfadeler ve Özdeşlikler", likes: 33, soru: "(x - 5)² özdeşliğinin açılımı aşağıdakilerden hangisidir?", siklar: ["x² - 25", "x² - 5x + 25", "x² - 10x + 25", "x² + 10x + 25"], dogruIndex: 2, aciklama: "Birincinin karesi (x²) - ikisinin çarpımının 2 katı (10x) + ikincinin karesi (25)." },
+      { id: "m8-4", sinif: "8", mufredat: "MEB / LGS", konu: "Basit Olayların Olma Olasılığı", likes: 26, soru: "Hilesiz bir zar atıldığında üst yüzeye asal sayı gelme olasılığı kaçtır?", siklar: ["1/6", "1/3", "1/2", "2/3"], dogruIndex: 2, aciklama: "Zardaki asal sayılar 2, 3 ve 5'tir (3 durum). Tüm durumlar 6'dır. 3/6 = 1/2." },
+      { id: "m8-5", sinif: "8", mufredat: "MEB / LGS", konu: "Doğrusal Denklemler", likes: 28, soru: "y = 2x + 4 doğrusunun eğimi kaçtır?", siklar: ["1/2", "2", "4", "-2"], dogruIndex: 1, aciklama: "y yalnız bırakıldığında (y = mx + n), x'in katsayısı m eğimi verir. Eğim = 2." }
+    ];
+
+    const MEB_KONULARI = {
+      "5": ["Sayılar ve Nicelikler", "Kesirler ve Ondalık Gösterimler", "İşlemlerle Cebirsel Düşünme", "Geometrik Şekiller", "İstatistiksel Araştırma Süreci"],
+      "6": ["Çarpanlar ve Katlar", "Kesirler ve Ondalık Gösterimler", "Oran", "Cebirsel İfadeler", "Geometrik Şekiller ve Ölçme", "Veri ve Olasılık"],
+      "7": ["Tam Sayılar", "Rasyonel Sayılar", "Oran ve Orantı", "Yüzdeler", "Denklemler ve Örüntüler", "Çokgenler ve Çember", "Veri Analizi"],
+      "8": ["Çarpanlar ve Katlar", "Üslü İfadeler", "Kareköklü İfadeler", "Veri Analizi", "Basit Olayların Olma Olasılığı", "Cebirsel İfadeler ve Özdeşlikler", "Doğrusal Denklemler", "Üçgenler ve Geometri"]
+    };
+
+    const KEYS = {
+      DB: "matreels_study_db_v3",
+      SESSION_USER: "matreels_study_user_v3",
+      GUEST: "matreels_study_guest_v3",
+      GH_CONFIG: "matreels_study_gh_v3",
+      OFFLINE_BANK: "matreels_study_offline_v3"
+    };
+
+    let db = JSON.parse(localStorage.getItem(KEYS.DB) || "null") || {
+      questions: [...DEFAULT_QUESTIONS],
+      users: {},
+      comments: {},
+      likesMap: {}
+    };
+
+    let currentUsername = localStorage.getItem(KEYS.SESSION_USER) || null;
+    let guestData = JSON.parse(localStorage.getItem(KEYS.GUEST) || '{"streak":0,"score":0,"likedIds":[],"savedIds":[]}');
+    let activeGrade = "all";
+    let activeTopic = "all";
+    let activeCommentQuestionId = null;
+    let authMode = "login";
+    let isSyncing = false;
+
+    const feedEl = document.getElementById("feed");
+    const topicFilterEl = document.getElementById("topicFilter");
+    const syncBadgeEl = document.getElementById("syncBadge");
+
+    function getGhConfig() {
+      const saved = JSON.parse(localStorage.getItem(KEYS.GH_CONFIG) || "null");
+      return { ...DEFAULT_GH, ...(saved || {}) };
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach((b) => (bin += String.fromCharCode(b)));
+      return btoa(bin);
+    }
+
+    function getActiveProfile() {
+      if (currentUsername && db.users[currentUsername]) return db.users[currentUsername];
+      return guestData;
+    }
+
+    function saveLocalDB() {
+      localStorage.setItem(KEYS.DB, JSON.stringify(db));
+      localStorage.setItem(KEYS.GUEST, JSON.stringify(guestData));
+      if (currentUsername) localStorage.setItem(KEYS.SESSION_USER, currentUsername);
+      else localStorage.removeItem(KEYS.SESSION_USER);
+    }
+
+    function getLikeCount(q) {
+      if (typeof db.likesMap[q.id] === "number") return db.likesMap[q.id];
+      return q.likes || 0;
+    }
+
+    async function fetchRemoteDB() {
+      const gh = getGhConfig();
+      const urls = [
+        `./${gh.path}?t=${Date.now()}`,
+        `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/${gh.branch}/${gh.path}?t=${Date.now()}`
+      ];
+
+      for (const url of urls) {
+        try {
+          const res = await fetch(url);
+          if (res.ok) {
+            const remote = await res.json();
+            if (remote && Array.isArray(remote.questions)) {
+              const qMap = new Map();
+              [...remote.questions, ...db.questions].forEach((q) => {
+                if (!qMap.has(q.id)) qMap.set(q.id, q);
+              });
+              db.questions = [...qMap.values()];
+              db.users = { ...(remote.users || {}), ...(db.users || {}) };
+              db.comments = { ...(remote.comments || {}), ...(db.comments || {}) };
+              db.likesMap = { ...(remote.likesMap || {}), ...(db.likesMap || {}) };
+              saveLocalDB();
+              return true;
+            }
+          }
+        } catch (_) {}
+      }
+      return false;
+    }
+
+    async function loadFromRepo() {
+      await fetchRemoteDB();
+
+      const existingIds = new Set(db.questions.map((q) => q.id));
+      DEFAULT_QUESTIONS.forEach((dq) => {
+        if (!existingIds.has(dq.id)) db.questions.push(dq);
+      });
+
+      const offlineSaved = JSON.parse(localStorage.getItem(KEYS.OFFLINE_BANK) || "[]");
+      offlineSaved.forEach((oq) => {
+        if (!existingIds.has(oq.id)) {
+          db.questions.push(oq);
+          existingIds.add(oq.id);
+        }
+      });
+
+      updateHeaderUI();
+      updateTopicFilterOptions();
+      renderFeed();
+      updateSyncBadge();
+    }
+
+    function updateSyncBadge(text) {
+      if (text) { syncBadgeEl.textContent = text; return; }
+      const gh = getGhConfig();
+      syncBadgeEl.textContent = gh.token ? "🟢 Study Bağlı" : "⚪ Study Okuma";
+    }
+
+    async function syncToGithub() {
+      const gh = getGhConfig();
+      if (!gh.owner || !gh.repo || !gh.token || isSyncing) return false;
+
+      isSyncing = true;
+      updateSyncBadge("🟡 Repoya yazılıyor...");
+      const apiUrl = `https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${gh.path}`;
+
+      try {
+        let sha;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(gh.branch)}`, {
+          headers: { Authorization: `Bearer ${gh.token}`, Accept: "application/vnd.github+json" }
+        });
+        if (getRes.ok) {
+          const fileData = await getRes.json();
+          sha = fileData.sha;
+        } else if (getRes.status !== 404) {
+          throw new Error("Repo okunamadı");
+        }
+
+        const payload = {
+          questions: db.questions,
+          users: db.users,
+          comments: db.comments,
+          likesMap: db.likesMap
+        };
+
+        const body = {
+          message: `MatReels güncelleme (${new Date().toLocaleString("tr-TR")})`,
+          content: utf8ToBase64(JSON.stringify(payload, null, 2)),
+          branch: gh.branch
+        };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${gh.token}`,
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (!putRes.ok) throw new Error("Commit başarısız");
+        updateSyncBadge("🟢 Study Güncel");
+        isSyncing = false;
+        return true;
+      } catch (err) {
+        updateSyncBadge("🔴 Yazma Hatası");
+        isSyncing = false;
+        return false;
+      }
+    }
+
+    function updateHeaderUI() {
+      const p = getActiveProfile();
+      document.getElementById("streakBadge").textContent = `🔥${p.streak || 0}`;
+      document.getElementById("scoreBadge").textContent = `⭐${p.score || 0}`;
+      document.getElementById("openAuthBtn").textContent = currentUsername ? `👤 ${currentUsername}` : "👤 Giriş";
+    }
+
+    function updateTopicFilterOptions() {
+      const topics = new Set();
+      if (!["all", "liked", "saved"].includes(activeGrade) && MEB_KONULARI[activeGrade]) {
+        MEB_KONULARI[activeGrade].forEach((k) => topics.add(k));
+      } else {
+        db.questions.forEach((q) => topics.add(q.konu));
+      }
+
+      topicFilterEl.innerHTML = `<option value="all">Tüm Konular</option>`;
+      [...topics].forEach((t) => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = t;
+        topicFilterEl.appendChild(opt);
+      });
+      activeTopic = "all";
+    }
+
+    function getFilteredQuestions() {
+      const p = getActiveProfile();
+      const likedSet = new Set(p.likedIds || []);
+      const savedSet = new Set(p.savedIds || []);
+
+      return db.questions.filter((q) => {
+        if (activeGrade === "liked" && !likedSet.has(q.id)) return false;
+        if (activeGrade === "saved" && !savedSet.has(q.id)) return false;
+        if (!["all", "liked", "saved"].includes(activeGrade) && q.sinif !== activeGrade) return false;
+        if (activeTopic !== "all" && q.konu !== activeTopic) return false;
+        return true;
+      });
+    }
+
+    function renderFeed() {
+      const list = getFilteredQuestions();
+      document.getElementById("questionCount").textContent = `${list.length} soru`;
+
+      if (list.length === 0) {
+        feedEl.innerHTML = `
+          <div class="empty-state">
+            <div>
+              <h3>Burada henüz soru yok 📐</h3>
+              <p style="margin-top:8px;">Filtreyi değiştir, soru beğen/kaydet veya <b>＋</b> ile yeni soru ekle.</p>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const p = getActiveProfile();
+      const likedSet = new Set(p.likedIds || []);
+      const savedSet = new Set(p.savedIds || []);
+      const letters = ["A", "B", "C", "D"];
+
+      feedEl.innerHTML = list.map((q, idx) => {
+        const isLiked = likedSet.has(q.id);
+        const isSaved = savedSet.has(q.id);
+        const likeCount = getLikeCount(q);
+        const commentCount = (db.comments[q.id] || []).length;
+
+        return `
+        <section class="card" data-id="${escapeHtml(q.id)}">
+          <div class="card-main">
+            <div>
+              <div class="badges">
+                <span class="badge">${escapeHtml(q.sinif)}. Sınıf • ${escapeHtml(q.mufredat)}</span>
+                <span class="badge topic">${escapeHtml(q.konu)}</span>
+              </div>
+              <p class="question-text">${escapeHtml(q.soru)}</p>
+              <div class="options">
+                ${q.siklar.map((sik, i) => `
+                  <button class="opt-btn" data-q="${escapeHtml(q.id)}" data-idx="${i}">
+                    <span class="opt-letter">${letters[i]}</span>
+                    <span>${escapeHtml(sik)}</span>
+                  </button>
+                `).join("")}
+              </div>
+              <div class="explanation" id="exp-${escapeHtml(q.id)}" style="display:none;">
+                <b>💡 Çözüm:</b> ${escapeHtml(q.aciklama)}
+              </div>
+            </div>
+            <div class="card-footer">
+              <span>${q.author ? `@${escapeHtml(q.author)}` : "MEB Havuzu"}</span>
+              <span>${idx < list.length - 1 ? "⬆️ Yukarı kaydır" : "🎉 Son soru"}</span>
+            </div>
+          </div>
+
+          <aside class="side-actions">
+            <button class="action-item ${isLiked ? "liked" : ""}" data-like="${escapeHtml(q.id)}">
+              <span class="action-circle">${isLiked ? "❤️" : "🤍"}</span>
+              <span class="action-label" id="lc-${escapeHtml(q.id)}">${likeCount}</span>
+            </button>
+            <button class="action-item ${isSaved ? "saved" : ""}" data-save="${escapeHtml(q.id)}">
+              <span class="action-circle">${isSaved ? "🔖" : "📑"}</span>
+              <span class="action-label">${isSaved ? "Kayıtlı" : "Kaydet"}</span>
+            </button>
+            <button class="action-item" data-comment="${escapeHtml(q.id)}">
+              <span class="action-circle">💬</span>
+              <span class="action-label" id="cc-${escapeHtml(q.id)}">${commentCount}</span>
+            </button>
+          </aside>
+        </section>`;
+      }).join("");
+    }
+
+    feedEl.addEventListener("click", (e) => {
+      const optBtn = e.target.closest(".opt-btn");
+      if (optBtn) {
+        const card = optBtn.closest(".card");
+        if (card.dataset.answered === "true") return;
+        card.dataset.answered = "true";
+
+        const qId = optBtn.dataset.q;
+        const chosen = Number(optBtn.dataset.idx);
+        const q = db.questions.find((item) => item.id === qId);
+        if (!q) return;
+
+        const allBtns = card.querySelectorAll(".opt-btn");
+        allBtns[q.dogruIndex].classList.add("correct");
+
+        const p = getActiveProfile();
+        if (chosen === q.dogruIndex) {
+          p.streak = (p.streak || 0) + 1;
+          p.score = (p.score || 0) + 10 * Math.min(p.streak, 5);
+        } else {
+          optBtn.classList.add("wrong");
+          p.streak = 0;
+        }
+
+        saveLocalDB();
+        updateHeaderUI();
+        if (currentUsername) syncToGithub();
+
+        const expEl = document.getElementById(`exp-${qId}`);
+        if (expEl) expEl.style.display = "block";
+        return;
+      }
+
+      const likeBtn = e.target.closest("[data-like]");
+      if (likeBtn) {
+        const qId = likeBtn.dataset.like;
+        const q = db.questions.find((x) => x.id === qId);
+        const p = getActiveProfile();
+        p.likedIds = p.likedIds || [];
+        let count = getLikeCount(q);
+
+        if (p.likedIds.includes(qId)) {
+          p.likedIds = p.likedIds.filter((id) => id !== qId);
+          count = Math.max(0, count - 1);
+          likeBtn.classList.remove("liked");
+          likeBtn.querySelector(".action-circle").textContent = "🤍";
+        } else {
+          p.likedIds.push(qId);
+          count += 1;
+          likeBtn.classList.add("liked");
+          likeBtn.querySelector(".action-circle").textContent = "❤️";
+        }
+
+        db.likesMap[qId] = count;
+        document.getElementById(`lc-${qId}`).textContent = count;
+        saveLocalDB();
+        syncToGithub();
+        if (activeGrade === "liked") renderFeed();
+        return;
+      }
+
+      const saveBtn = e.target.closest("[data-save]");
+      if (saveBtn) {
+        const qId = saveBtn.dataset.save;
+        const p = getActiveProfile();
+        p.savedIds = p.savedIds || [];
+
+        if (p.savedIds.includes(qId)) {
+          p.savedIds = p.savedIds.filter((id) => id !== qId);
+          saveBtn.classList.remove("saved");
+          saveBtn.querySelector(".action-circle").textContent = "📑";
+          saveBtn.querySelector(".action-label").textContent = "Kaydet";
+        } else {
+          p.savedIds.push(qId);
+          saveBtn.classList.add("saved");
+          saveBtn.querySelector(".action-circle").textContent = "🔖";
+          saveBtn.querySelector(".action-label").textContent = "Kayıtlı";
+        }
+
+        saveLocalDB();
+        syncToGithub();
+        if (activeGrade === "saved") renderFeed();
+        return;
+      }
+
+      const comBtn = e.target.closest("[data-comment]");
+      if (comBtn) openComments(comBtn.dataset.comment);
+    });
+
+    document.getElementById("gradeFilters").addEventListener("click", (e) => {
+      const chip = e.target.closest(".filter-chip");
+      if (!chip) return;
+      document.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      activeGrade = chip.dataset.grade;
+      updateTopicFilterOptions();
+      renderFeed();
+    });
+
+    topicFilterEl.addEventListener("change", () => {
+      activeTopic = topicFilterEl.value;
+      renderFeed();
+    });
+
+    // Soru Tabanı & Konu Seçmeli Yerel İndirme
+    const bankModal = document.getElementById("bankModal");
+    const bankGradeEl = document.getElementById("bankGrade");
+    const bankTopicEl = document.getElementById("bankTopic");
+    const bankPreviewListEl = document.getElementById("bankPreviewList");
+    const bankSummaryEl = document.getElementById("bankSummary");
+    const bankStatusEl = document.getElementById("bankStatus");
+
+    function updateBankTopics() {
+      const g = bankGradeEl.value;
+      const topics = new Set();
+      if (g !== "all" && MEB_KONULARI[g]) {
+        MEB_KONULARI[g].forEach((t) => topics.add(t));
+      } else {
+        db.questions.forEach((q) => topics.add(q.konu));
+      }
+      bankTopicEl.innerHTML = `<option value="all">Tüm Konular</option>`;
+      [...topics].forEach((t) => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = t;
+        bankTopicEl.appendChild(opt);
+      });
+      renderBankPreview();
+    }
+
+    function getBankFilteredQuestions() {
+      const g = bankGradeEl.value;
+      const t = bankTopicEl.value;
+      return db.questions.filter((q) => {
+        if (g !== "all" && q.sinif !== g) return false;
+        if (t !== "all" && q.konu !== t) return false;
+        return true;
+      });
+    }
+
+    function renderBankPreview() {
+      const list = getBankFilteredQuestions();
+      bankSummaryEl.textContent = `Seçili filtrede ${list.length} soru var`;
+      if (list.length === 0) {
+        bankPreviewListEl.innerHTML = `<p class="hint-text">Bu sınıf/konuda henüz soru bulunmuyor.</p>`;
+        return;
+      }
+      bankPreviewListEl.innerHTML = list.map((q, i) => `
+        <div class="bank-item">
+          <div style="font-size:11px; color:#22d3ee; margin-bottom:3px;">
+            ${i + 1}. [${escapeHtml(q.sinif)}. Sınıf • ${escapeHtml(q.konu)}]
+          </div>
+          <div>${escapeHtml(q.soru)}</div>
+        </div>
+      `).join("");
+    }
+
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("openBankBtn").onclick = () => {
+      bankStatusEl.textContent = "";
+      updateBankTopics();
+      bankModal.classList.remove("hidden");
+    };
+    document.getElementById("closeBankBtn").onclick = () => bankModal.classList.add("hidden");
+    bankGradeEl.addEventListener("change", updateBankTopics);
+    bankTopicEl.addEventListener("change", renderBankPreview);
+
+    document.getElementById("downloadTxtBtn").onclick = () => {
+      const list = getBankFilteredQuestions();
+      if (!list.length) { bankStatusEl.textContent = "⚠️ İndirilecek soru yok."; return; }
+      const gName = bankGradeEl.value === "all" ? "TumSiniflar" : `${bankGradeEl.value}Sinif`;
+      const tName = bankTopicEl.value === "all" ? "TumKonular" : bankTopicEl.value.replace(/\s+/g, "_");
+      const letters = ["A", "B", "C", "D"];
+
+      let txt = `MATREELS ÇALIŞMA KAĞIDI (${gName} - ${bankTopicEl.value})\n`;
+      txt += `==================================================\n\n`;
+      list.forEach((q, idx) => {
+        txt += `${idx + 1}) [${q.sinif}. Sınıf - ${q.konu}]\n${q.soru}\n`;
+        q.siklar.forEach((s, i) => { txt += `   ${letters[i]}) ${s}\n`; });
+        txt += `\n`;
+      });
+      txt += `================ CEVAP ANAHTARI ================\n`;
+      list.forEach((q, idx) => {
+        txt += `${idx + 1}) ${letters[q.dogruIndex]} — ${q.aciklama}\n`;
+      });
+
+      triggerDownload(`MatReels_${gName}_${tName}.txt`, txt, "text/plain;charset=utf-8");
+      bankStatusEl.textContent = `✅ ${list.length} soru çalışma kağıdı (.txt) olarak indirildi!`;
+    };
+
+    document.getElementById("downloadJsonBtn").onclick = () => {
+      const list = getBankFilteredQuestions();
+      if (!list.length) { bankStatusEl.textContent = "⚠️ İndirilecek soru yok."; return; }
+      const gName = bankGradeEl.value === "all" ? "TumSiniflar" : `${bankGradeEl.value}Sinif`;
+      const tName = bankTopicEl.value === "all" ? "TumKonular" : bankTopicEl.value.replace(/\s+/g, "_");
+      triggerDownload(`MatReels_${gName}_${tName}.json`, JSON.stringify(list, null, 2), "application/json;charset=utf-8");
+      bankStatusEl.textContent = `✅ ${list.length} soru .json olarak indirildi!`;
+    };
+
+    document.getElementById("saveOfflineBtn").onclick = () => {
+      const list = getBankFilteredQuestions();
+      if (!list.length) { bankStatusEl.textContent = "⚠️ Kaydedilecek soru yok."; return; }
+      const existing = JSON.parse(localStorage.getItem(KEYS.OFFLINE_BANK) || "[]");
+      const map = new Map();
+      [...existing, ...list].forEach((q) => map.set(q.id, q));
+      localStorage.setItem(KEYS.OFFLINE_BANK, JSON.stringify([...map.values()]));
+      bankStatusEl.textContent = `📱 ${list.length} soru cihaz hafızasına çevrimdışı kaydedildi!`;
+    };
+
+    // Hesap Açma & Aynı Ad Kontrolü
+    const authModal = document.getElementById("authModal");
+    const authGuestView = document.getElementById("authGuestView");
+    const authProfileView = document.getElementById("authProfileView");
+    const authStatus = document.getElementById("authStatus");
+
+    function refreshAuthModal() {
+      if (currentUsername && db.users[currentUsername]) {
+        const u = db.users[currentUsername];
+        authGuestView.style.display = "none";
+        authProfileView.style.display = "flex";
+        document.getElementById("authModalTitle").textContent = "👤 Profilim";
+        document.getElementById("profileName").textContent = `@${currentUsername}`;
+        document.getElementById("profileStats").textContent =
+          `⭐ ${u.score || 0} Puan • 🔥 ${u.streak || 0} Seri • ❤️ ${(u.likedIds || []).length} Beğeni • 🔖 ${(u.savedIds || []).length} Kayıt`;
+        document.getElementById("profileStatus").textContent = "";
+      } else {
+        authGuestView.style.display = "block";
+        authProfileView.style.display = "none";
+        document.getElementById("authModalTitle").textContent = authMode === "login" ? "👤 Giriş Yap" : "🆕 Hesap Aç";
+      }
+    }
+
+    document.getElementById("openAuthBtn").onclick = () => {
+      authStatus.textContent = "";
+      refreshAuthModal();
+      authModal.classList.remove("hidden");
+    };
+    document.getElementById("closeAuthBtn").onclick = () => authModal.classList.add("hidden");
+
+    document.getElementById("tabLogin").onclick = () => {
+      authMode = "login";
+      document.getElementById("tabLogin").classList.add("active");
+      document.getElementById("tabRegister").classList.remove("active");
+      document.getElementById("authSubmitBtn").textContent = "Giriş Yap";
+      authStatus.textContent = "";
+    };
+
+    document.getElementById("tabRegister").onclick = () => {
+      authMode = "register";
+      document.getElementById("tabRegister").classList.add("active");
+      document.getElementById("tabLogin").classList.remove("active");
+      document.getElementById("authSubmitBtn").textContent = "Hesap Oluştur";
+      authStatus.textContent = "";
+    };
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rawName = document.getElementById("authUser").value.trim();
+      const username = rawName.toLocaleLowerCase("tr-TR");
+      const pass = document.getElementById("authPass").value;
+
+      if (/\s/.test(username)) {
+        authStatus.textContent = "❌ Kullanıcı adında boşluk olamaz.";
+        return;
+      }
+
+      const hash = simpleHash(pass);
+      authStatus.textContent = "⏳ Kontrol ediliyor...";
+      await fetchRemoteDB();
+
+      const existingKey = Object.keys(db.users).find(
+        (k) => k.toLocaleLowerCase("tr-TR") === username
+      );
+
+      if (authMode === "register") {
+        if (existingKey) {
+          authStatus.textContent = `❌ "${rawName}" kullanıcı adı zaten alınmış! Başka bir ad seç.`;
+          return;
+        }
+        db.users[username] = {
+          passHash: hash,
+          score: guestData.score || 0,
+          streak: guestData.streak || 0,
+          likedIds: [...(guestData.likedIds || [])],
+          savedIds: [...(guestData.savedIds || [])]
+        };
+        currentUsername = username;
+        saveLocalDB();
+        updateHeaderUI();
+        renderFeed();
+        await syncToGithub();
+        refreshAuthModal();
+      } else {
+        const user = existingKey ? db.users[existingKey] : null;
+        if (!user || user.passHash !== hash) {
+          authStatus.textContent = "❌ Kullanıcı adı veya şifre hatalı.";
+          return;
+        }
+        currentUsername = existingKey;
+        saveLocalDB();
+        updateHeaderUI();
+        renderFeed();
+        refreshAuthModal();
+      }
+    });
+
+    document.getElementById("logoutBtn").onclick = () => {
+      currentUsername = null;
+      saveLocalDB();
+      updateHeaderUI();
+      renderFeed();
+      authModal.classList.add("hidden");
+    };
+
+    document.getElementById("manualSyncBtn").onclick = async () => {
+      const ok = await syncToGithub();
+      document.getElementById("profileStatus").textContent = ok
+        ? "✅ Tüm veriler Study repona eşitlendi!"
+        : "⚠️ Önce ⚙️ Ayarlar'dan GitHub Token girmelisin.";
+    };
+
+    // Yorumlar
+    const commentsModal = document.getElementById("commentsModal");
+    const commentsListEl = document.getElementById("commentsList");
+
+    function openComments(qId) {
+      activeCommentQuestionId = qId;
+      const authorInput = document.getElementById("commentAuthor");
+      if (currentUsername) authorInput.value = currentUsername;
+      renderComments();
+      commentsModal.classList.remove("hidden");
+    }
+
+    function renderComments() {
+      const list = db.comments[activeCommentQuestionId] || [];
+      if (list.length === 0) {
+        commentsListEl.innerHTML = `<p class="hint-text">Henüz yorum yok. İlk yorumu sen yaz!</p>`;
+        return;
+      }
+      commentsListEl.innerHTML = list.map((c) => `
+        <div class="comment-box">
+          <div class="comment-meta">
+            <b>@${escapeHtml(c.author)}</b>
+            <span>${escapeHtml(c.date)}</span>
+          </div>
+          <div>${escapeHtml(c.text)}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("closeCommentsBtn").onclick = () => commentsModal.classList.add("hidden");
+
+    document.getElementById("commentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeCommentQuestionId) return;
+      const author = document.getElementById("commentAuthor").value.trim() || "misafir";
+      const text = document.getElementById("commentText").value.trim();
+      if (!text) return;
+
+      if (!db.comments[activeCommentQuestionId]) db.comments[activeCommentQuestionId] = [];
+      db.comments[activeCommentQuestionId].unshift({
+        author,
+        text,
+        date: new Date().toLocaleDateString("tr-TR")
+      });
+
+      saveLocalDB();
+      document.getElementById("commentText").value = "";
+      renderComments();
+
+      const countLabel = document.getElementById(`cc-${activeCommentQuestionId}`);
+      if (countLabel) countLabel.textContent = db.comments[activeCommentQuestionId].length;
+      await syncToGithub();
+    });
+
+    // Soru Ekleme
+    const addModal = document.getElementById("addModal");
+    const qGradeEl = document.getElementById("qGrade");
+    const qTopicEl = document.getElementById("qTopic");
+    const addStatusMsg = document.getElementById("addStatusMsg");
+
+    function populateAddTopics() {
+      const topics = MEB_KONULARI[qGradeEl.value] || [];
+      qTopicEl.innerHTML = topics.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+    }
+    qGradeEl.addEventListener("change", populateAddTopics);
+    populateAddTopics();
+
+    document.getElementById("openAddModalBtn").onclick = () => {
+      addStatusMsg.textContent = "";
+      addModal.classList.remove("hidden");
+    };
+    document.getElementById("closeAddBtn").onclick = () => addModal.classList.add("hidden");
+
+    document.getElementById("addQuestionForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const sinif = qGradeEl.value;
+      const newQ = {
+        id: `m${sinif}-${Date.now()}`,
+        sinif,
+        mufredat: sinif === "8" ? "MEB / LGS" : "Maarif Modeli",
+        konu: qTopicEl.value,
+        likes: 1,
+        author: currentUsername || "ogrenci",
+        soru: document.getElementById("qText").value.trim(),
+        siklar: [
+          document.getElementById("qOptA").value.trim(),
+          document.getElementById("qOptB").value.trim(),
+          document.getElementById("qOptC").value.trim(),
+          document.getElementById("qOptD").value.trim()
+        ],
+        dogruIndex: Number(document.getElementById("qCorrect").value),
+        aciklama: document.getElementById("qExp").value.trim()
+      };
+
+      db.questions.unshift(newQ);
+      saveLocalDB();
+      renderFeed();
+      e.target.reset();
+      populateAddTopics();
+
+      addStatusMsg.textContent = "⏳ Kaydediliyor...";
+      const synced = await syncToGithub();
+      addStatusMsg.textContent = synced
+        ? "✅ Soru eklendi ve Study repona kaydedildi!"
+        : "✅ Soru cihaza eklendi! (Repo yazma için ⚙️ Ayarlar'dan Token gir.)";
+    });
+
+    // GitHub Ayarları
+    const settingsModal = document.getElementById("settingsModal");
+    document.getElementById("openSettingsBtn").onclick = () => {
+      const cfg = getGhConfig();
+      document.getElementById("ghOwner").value = cfg.owner;
+      document.getElementById("ghRepo").value = cfg.repo;
+      document.getElementById("ghBranch").value = cfg.branch;
+      document.getElementById("ghPath").value = cfg.path;
+      document.getElementById("ghToken").value = cfg.token;
+      document.getElementById("settingsStatus").textContent = "";
+      settingsModal.classList.remove("hidden");
+    };
+    document.getElementById("closeSettingsBtn").onclick = () => settingsModal.classList.add("hidden");
+
+    document.getElementById("settingsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cfg = {
+        owner: document.getElementById("ghOwner").value.trim(),
+        repo: document.getElementById("ghRepo").value.trim(),
+        branch: document.getElementById("ghBranch").value.trim() || "main",
+        path: document.getElementById("ghPath").value.trim() || "veritabani.json",
+        token: document.getElementById("ghToken").value.trim()
+      };
+      localStorage.setItem(KEYS.GH_CONFIG, JSON.stringify(cfg));
+      document.getElementById("settingsStatus").textContent = "⏳ Study reposuna bağlanılıyor...";
+      const ok = await syncToGithub();
+      document.getElementById("settingsStatus").textContent = ok
+        ? "✅ Bağlandı ve veritabani.json Study repona yazıldı!"
+        : "❌ Bağlanamadı. Branch (main/master) veya Token (Contents: Read & write) iznini kontrol et.";
+    });
+
+    loadFromRepo();
+  </script>
+</body>
+</html>
